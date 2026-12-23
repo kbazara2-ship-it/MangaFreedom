@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,6 +52,11 @@ private fun MangaFreedomApp() {
     var screen by remember { mutableStateOf(Screen.HOME) }
     var arabic by remember { mutableStateOf(true) }
     var selectedChapter by remember { mutableStateOf<Chapter?>(null) }
+    var sources by remember { mutableStateOf(MangaSources.load(context)) }
+    var activeSource by remember { mutableStateOf(sources.first()) }
+    var sourceDialog by remember { mutableStateOf(false) }
+    var newSourceName by remember { mutableStateOf("") }
+    var newSourceUrl by remember { mutableStateOf("") }
 
     val discover = if (arabic) "اكتشف" else "Discover"
     val library = if (arabic) "مكتبتي" else "Library"
@@ -68,6 +74,9 @@ private fun MangaFreedomApp() {
                         }) { Icon(Icons.Default.ArrowBack, if (arabic) "رجوع" else "Back") }
                     },
                     actions = {
+                        IconButton(onClick = { sourceDialog = true }) {
+                            Icon(Icons.Default.Settings, if (arabic) "إدارة المصادر" else "Manage sources")
+                        }
                         IconButton(onClick = { arabic = !arabic }) {
                             Icon(Icons.Default.Language, if (arabic) "English" else "العربية")
                         }
@@ -94,7 +103,7 @@ private fun MangaFreedomApp() {
                             Button(onClick = {
                                 scope.launch {
                                     loading = true; error = null
-                                    try { results = MangaDex.search(query) }
+                                    try { results = MangaDex.search(query, activeSource.apiBase) }
                                     catch (e: Exception) { error = e.message ?: "Search failed" }
                                     loading = false
                                 }
@@ -126,7 +135,7 @@ private fun MangaFreedomApp() {
                                     Button(onClick = {
                                         scope.launch {
                                             loading = true; error = null
-                                            try { chapters = MangaDex.chapters(manga.id); screen = Screen.CHAPTERS }
+                                            try { chapters = MangaDex.chapters(manga.id, activeSource.apiBase); screen = Screen.CHAPTERS }
                                             catch (e: Exception) { error = e.message ?: "Could not load chapters" }
                                             loading = false
                                         }
@@ -135,7 +144,7 @@ private fun MangaFreedomApp() {
                                     }
                                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                                     if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                    Text(if (arabic) "المصدر: MangaDex" else "Source: MangaDex", style = MaterialTheme.typography.labelSmall)
+                                    Text((if (arabic) "المصدر: " else "Source: ") + activeSource.name, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -153,7 +162,7 @@ private fun MangaFreedomApp() {
                                         selectedChapter = chapter
                                         scope.launch {
                                             loading = true; error = null
-                                            try { pages = MangaDex.pageUrls(chapter.id); screen = Screen.READER }
+                                            try { pages = MangaDex.pageUrls(chapter.id, activeSource.apiBase); screen = Screen.READER }
                                             catch (e: Exception) { error = e.message ?: "Could not load chapter" }
                                             loading = false
                                         }
@@ -177,6 +186,66 @@ private fun MangaFreedomApp() {
                 }
             }
         }
+    }
+
+    if (sourceDialog) {
+        AlertDialog(
+            onDismissRequest = { sourceDialog = false },
+            title = { Text(if (arabic) "إدارة مصادر القراءة" else "Reading sources") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (arabic) "المصدر النشط" else "Active source", style = MaterialTheme.typography.titleSmall)
+                    sources.forEach { source ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            RadioButton(selected = activeSource.apiBase == source.apiBase, onClick = { activeSource = source })
+                            Text(source.name, modifier = Modifier.weight(1f))
+                            if (source.apiBase != MangaSources.default.apiBase) {
+                                TextButton(onClick = {
+                                    sources = sources.filterNot { it.apiBase == source.apiBase }
+                                    if (activeSource.apiBase == source.apiBase) activeSource = sources.firstOrNull() ?: MangaSources.default
+                                    MangaSources.save(context, sources)
+                                }) { Text(if (arabic) "حذف" else "Remove") }
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                    Text(if (arabic) "إضافة مصدر متوافق مع واجهة MangaDex API" else "Add a MangaDex API-compatible source", style = MaterialTheme.typography.titleSmall)
+                    OutlinedTextField(
+                        value = newSourceName,
+                        onValueChange = { newSourceName = it },
+                        label = { Text(if (arabic) "اسم المصدر" else "Source name") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = newSourceUrl,
+                        onValueChange = { newSourceUrl = it },
+                        label = { Text("HTTPS API URL") },
+                        singleLine = true
+                    )
+                    Text(
+                        if (arabic) "ملاحظة: المصادر المضافة يجب أن توفر واجهات MangaDex المتوافقة. MangaDex هو المصدر المدمج والمختبَر؛ الروابط الأخرى لا تُضمن إلا بعد اختبارها." else "Added sources must implement the MangaDex-compatible API. MangaDex is the built-in source; other endpoints are not guaranteed until tested.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val url = newSourceUrl.trim().trimEnd('/')
+                    val name = newSourceName.trim()
+                    if (name.isNotBlank() && url.startsWith("https://") && sources.none { it.apiBase == url }) {
+                        val added = MangaSource(name, url)
+                        sources = sources + added
+                        activeSource = added
+                        MangaSources.save(context, sources)
+                        newSourceName = ""
+                        newSourceUrl = ""
+                    }
+                }) { Text(if (arabic) "إضافة المصدر" else "Add source") }
+            },
+            dismissButton = {
+                TextButton(onClick = { sourceDialog = false }) { Text(if (arabic) "إغلاق" else "Close") }
+            }
+        )
     }
 }
 
