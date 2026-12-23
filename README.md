@@ -1,4 +1,4 @@
-# Manga Freedom
+# ERROR404
 
 An open-source Android manga/manhwa reader built with Kotlin and Jetpack Compose.
 
