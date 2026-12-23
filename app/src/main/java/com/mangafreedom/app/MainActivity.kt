@@ -61,7 +61,7 @@ private fun MangaFreedomApp() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Manga Freedom", fontWeight = FontWeight.Bold) },
+                    title = { Text("ERROR404", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         if (screen != Screen.HOME) IconButton(onClick = {
                             screen = if (screen == Screen.READER) Screen.CHAPTERS else if (screen == Screen.CHAPTERS) Screen.DETAIL else Screen.HOME
