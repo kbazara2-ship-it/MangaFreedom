@@ -113,7 +113,7 @@ private fun MangaFreedomApp() {
                         selected?.let { manga ->
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 item {
-                                    AsyncImage(model = manga.coverUrl, contentDescription = manga.title, modifier = Modifier.size(170.dp).align(Alignment.CenterHorizontally))
+                                    AsyncImage(model = manga.coverUrl, contentDescription = manga.title, modifier = Modifier.size(170.dp))
                                     Text(manga.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                     Text(manga.status, style = MaterialTheme.typography.labelMedium)
                                     Text(manga.description, style = MaterialTheme.typography.bodyMedium)
