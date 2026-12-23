@@ -1,19 +1,22 @@
 # Manga Freedom
 
-Open-source Android manga reader project. The current development build provides a MangaDex title search and a local in-app library.
+An open-source Android manga/manhwa reader built with Kotlin and Jetpack Compose.
 
-## Current implementation (0.1.0)
+## Included in the current build
 
-- Native Android app built with Kotlin and Jetpack Compose.
-- MangaDex title search over the public MangaDex API.
-- Cover thumbnails, title, status and English description.
-- Add/remove titles in the in-memory library while the app process is running.
-- Dark Material 3 interface.
-- GitHub Actions workflow builds a debug APK and publishes it as a workflow artifact.
+- Search manga and manhwa titles through the public MangaDex catalogue.
+- Browse English-translated chapter listings and open chapter pages using MangaDex's public API.
+- Save and remove titles from a persistent on-device library.
+- Arabic/English interface labels with an in-app language toggle.
+- Dark Material 3 interface and cover thumbnails.
+- GitHub Actions builds a debug APK for testing.
 
-## Not implemented yet
+## Scope and limitations
 
-Chapter browsing and reading, persistent library storage, reading history, downloads/offline reading, CBZ/ZIP import, bilingual Arabic/English UI, and third-party source plugins are not included in this initial build. They remain planned work; this repository does not claim them as completed features.
+- MangaDex is the integrated catalogue/content source in this build. The project structure is intended to support additional source adapters, but third-party source plugins are not yet implemented.
+- Chapter availability and page delivery depend on MangaDex and its content providers; some titles or chapters may not be available.
+- The library is stored locally on the device. Reading history, offline downloads, CBZ/ZIP import, and a full translation of every metadata field are not included yet.
+- This is a debug/test APK, not a signed production release. It has not been verified on every Android device.
 
 ## Build
 
@@ -23,11 +26,11 @@ Open the project in Android Studio or run:
 gradle assembleDebug
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Source
+## Source and content
 
-MangaDex is the first integrated catalogue source. The app does not bypass DRM or access controls.
+MangaDex is accessed through its public API. The app does not bypass DRM or access controls. Follow the source platform's terms and content policies.
 
 ## License
 
