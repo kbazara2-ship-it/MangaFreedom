@@ -168,9 +168,9 @@ private fun MangaFreedomApp() {
                         Text(selectedChapter?.let { "Chapter ${it.chapter}" } ?: "Reader", style = MaterialTheme.typography.titleMedium)
                         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                         if (pages.isEmpty() && !loading) Text(if (arabic) "تعذر تحميل صفحات هذا الفصل." else "No pages available.")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            items(pages) { page ->
-                                AsyncImage(model = page, contentDescription = null, modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp))
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(pages, key = { it }) { page ->
+                                PageTranslationCard(pageUrl = page, arabic = arabic)
                             }
                         }
                     }
